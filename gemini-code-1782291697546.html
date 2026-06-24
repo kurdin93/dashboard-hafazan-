@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMU (A) Al-Kauthar - Sistem Prestasi Hafazan</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div id="loading-screen" class="loading-overlay">
+        <i data-lucide="refresh-cw" class="animate-spin text-gold"></i>
+        <span>Memproses Pangkalan Data...</span>
+    </div>
+
+    <div id="chart-tooltip" class="custom-tooltip" style="display: none;"></div>
+
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo-section">
+                <div class="logo-wrapper">
+                    <img src="logo Al-kauthar.png" alt="Logo SMUAK" id="header-logo">
+                </div>
+                <div>
+                    <h1>SMU (A) AL-KAUTHAR</h1>
+                    <p class="subtitle">Sistem Prestasi Hafazan</p>
+                </div>
+            </div>
+            <div class="nav-tabs">
+                <button id="btn-tab-dashboard" class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+                <button id="btn-tab-carian" class="tab-btn" onclick="switchTab('carian')">Carian Pelajar</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        
+        <section id="tab-dashboard" class="tab-content animate-fadeIn">
+            <div class="toolbar-card">
+                <div class="toolbar-info">
+                    <i data-lucide="calendar" class="text-gold"></i>
+                    <span>Pilih Bulan: <span id="lbl-selected-month">SEMUA</span></span>
+                </div>
+                <div class="toolbar-actions">
+                    <button id="btn-refresh" class="btn-primary" onclick="loadData(true)">
+                        <i data-lucide="refresh-cw" id="icon-refresh"></i> Refresh
+                    </button>
+                    <select id="select-month" onchange="handleMonthChange(this.value)">
+                        <option value="SEMUA">SEMUA REKOD BULAN</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3><i data-lucide="activity" class="text-gold"></i> Statistik Hafazan Mengikut Tingkatan</h3>
+                    <div id="chart-legends" class="legends-container"></div>
+                </div>
+                <div class="chart-scroll custom-scrollbar">
+                    <svg id="stacked-bar-chart" viewBox="0 0 900 400" class="chart-svg"></svg>
+                </div>
+            </div>
+
+            <div class="table-card">
+                <div class="table-header">
+                    <h2><i data-lucide="users" class="text-gold"></i> Analisis Per Kategori Pelajar</h2>
+                    <div class="form-selector">
+                        <span class="selector-label">Tingkatan:</span>
+                        <select id="select-form" onchange="handleFormChange(this.value)"></select>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr id="table-head-row">
+                                <th class="rounded-tl">Nama Kelas</th>
+                                <th class="bg-dark text-center rounded-tr">Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody id="class-analysis-tbody">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-carian" class="tab-content animate-fadeIn" style="display: none;">
+            <div class="search-card-wrapper">
+                <div class="search-card">
+                    <h2><i data-lucide="search" class="text-gold"></i> Cari Profil Pelajar</h2>
+                    <div class="search-input-container">
+                        <input type="text" id="input-search" placeholder="Masukkan nama pelajar..." oninput="handleSearchInput(this.value)">
+                        <i data-lucide="search" class="search-icon-inside"></i>
+                    </div>
+                    <div id="search-suggestions" class="suggestions-dropdown" style="display: none;"></div>
+                </div>
+
+                <div id="student-profile-section" style="display: none;" class="animate-fadeInUp">
+                    <div class="profile-card">
+                        <div class="profile-avatar"><i data-lucide="user"></i></div>
+                        <div class="profile-details">
+                            <h2 id="profile-name">NAMA PELAJAR</h2>
+                            <p id="profile-class-form">KELAS • TINGKATAN</p>
+                            <div id="profile-khatam-badge"></div>
+                        </div>
+                    </div>
+
+                    <div class="table-card mt-6">
+                        <div class="table-header">
+                            <h2><i data-lucide="trending-up" class="text-gold"></i> Sejarah Kemajuan Bulanan</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Bulan</th>
+                                        <th class="text-center">M/S Terakhir</th>
+                                        <th class="text-center">Juzuk</th>
+                                        <th class="text-center">Jum. M/S</th>
+                                        <th class="text-center">Prestasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="student-history-tbody">
+                                    </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="class-detail-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content animate-fadeInUp">
+            <div class="modal-header">
+                <div class="modal-title-section">
+                    <div class="modal-logo-wrapper">
+                        <img src="logo Al-kauthar.png" alt="Logo" class="modal-logo">
+                    </div>
+                    <div>
+                        <h2 id="modal-class-name">NAMA KELAS</h2>
+                        <p id="modal-class-subtitle">Kategori: SEMUA • 0 PELAJAR</p>
+                    </div>
+                </div>
+                <button class="modal-close-btn" onclick="closeModal()"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body custom-scrollbar">
+                <table class="data-table sticky-header">
+                    <thead>
+                        <tr>
+                            <th>Nama Pelajar</th>
+                            <th>Guru Tasmi'</th>
+                            <th class="text-center">Juzuk</th>
+                            <th class="text-center">M/S Terakhir</th>
+                            <th class="text-center">Jum. M/S</th>
+                            <th class="text-center">Prestasi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modal-table-tbody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="main-footer">
+        <p>&copy; 2024 SMU (A) AL-KAUTHAR.</p>
+    </footer>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
